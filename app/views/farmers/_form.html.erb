@@ -1,0 +1,68 @@
+<% if farmer.errors.any? %>
+  <div class="flash flash--alert">
+    <strong><%= farmer.errors.count %> error(s):</strong>
+    <ul style="margin-top:6px; padding-left:18px;">
+      <% farmer.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<div class="form-group">
+  <%= f.label :name, class: "form-label" do %>Full Name <span class="req">*</span><% end %>
+  <%= f.text_field :name, class: "form-input #{'error' if farmer.errors[:name].any?}",
+        placeholder: "e.g. Ramappa Patil", autocomplete: "off" %>
+</div>
+
+<div class="form-group">
+  <%= f.label :phone, class: "form-label" do %>Phone <span class="req">*</span><% end %>
+  <%= f.telephone_field :phone, class: "form-input #{'error' if farmer.errors[:phone].any?}",
+        placeholder: "10-digit mobile number" %>
+</div>
+
+<div class="form-group">
+  <%= f.label :village, class: "form-label" do %>Village <span class="req">*</span><% end %>
+  <%= f.text_field :village, class: "form-input #{'error' if farmer.errors[:village].any?}",
+        placeholder: "Village name" %>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+  <div class="form-group">
+    <%= f.label :taluk, "Taluk", class: "form-label" %>
+    <%= f.text_field :taluk, class: "form-input", placeholder: "e.g. Byadgi" %>
+  </div>
+  <div class="form-group">
+    <%= f.label :district, "District", class: "form-label" %>
+    <%= f.text_field :district, class: "form-input", placeholder: "e.g. Haveri" %>
+  </div>
+</div>
+
+<div class="form-group">
+  <%= f.label :address, "Address", class: "form-label" %>
+  <%= f.text_area :address, class: "form-textarea", rows: 2, placeholder: "Door no, street…" %>
+</div>
+
+<div class="form-group">
+  <%= f.label :aadhaar_last4, "Aadhaar (last 4 digits)", class: "form-label" %>
+  <%= f.text_field :aadhaar_last4, class: "form-input", placeholder: "XXXX",
+        maxlength: 4, pattern: "\\d{4}", inputmode: "numeric" %>
+  <span class="form-hint">Only last 4 digits stored for privacy</span>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+  <div class="form-group">
+    <%= f.label :bank_account, "Bank A/C", class: "form-label" %>
+    <%= f.text_field :bank_account, class: "form-input font-mono", placeholder: "Account number" %>
+  </div>
+  <div class="form-group">
+    <%= f.label :ifsc, "IFSC Code", class: "form-label" %>
+    <%= f.text_field :ifsc, class: "form-input font-mono", placeholder: "e.g. SBIN0001234",
+          style: "text-transform:uppercase" %>
+  </div>
+</div>
+
+<div class="form-group">
+  <%= f.label :notes, "Notes", class: "form-label" %>
+  <%= f.text_area :notes, class: "form-textarea", rows: 2, placeholder: "Any additional info…" %>
+</div>

@@ -1,0 +1,53 @@
+<% content_for :title, "Lot #{@lot.lot_number}" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title font-mono"><%= @lot.lot_number %></div>
+      <div class="page-header__sub">In Cold Storage · <%= @lot.updated_at.strftime("%d %b %Y") %></div>
+    </div>
+    <%= link_to cold_storages_path, class: "btn btn--ghost btn--sm" do %>← Back<% end %>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card__header"><span class="card__title">Farmer</span></div>
+    <div class="card__body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <div class="text-xs text-muted">Name</div>
+          <div class="font-bold"><%= @lot.farmer.name %></div>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Village</div>
+          <div class="font-bold"><%= @lot.farmer.village %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-heading">Items</div>
+  <div class="lot-items-list">
+    <% @lot.lot_items.each do |item| %>
+      <div class="lot-item-card">
+        <div class="lot-item-card__info">
+          <div class="lot-item-card__variety"><%= item.variety %></div>
+          <div class="lot-item-card__grade">Grade: <strong><%= item.grade %></strong></div>
+        </div>
+        <div>
+          <div class="lot-item-card__bags"><%= item.bags %></div>
+          <div class="lot-item-card__weight">bags</div>
+          <% if item.weight_kg.present? && item.weight_kg > 0 %>
+            <div class="lot-item-card__weight"><%= number_with_delimiter(item.weight_kg) %> kg</div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="card mt-12">
+    <div class="card__body flex justify-between items-center">
+      <span class="text-muted text-sm">Total Bags Stored</span>
+      <span class="font-mono font-bold" style="font-size:22px;"><%= @lot.total_bags %></span>
+    </div>
+  </div>
+</div>

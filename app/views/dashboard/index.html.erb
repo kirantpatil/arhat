@@ -1,0 +1,7 @@
+<% if commission_agent? %>
+  <%= render "dashboard/commission_agent" %>
+<% elsif trader? %>
+  <%= render "dashboard/trader" %>
+<% elsif cold_storage? %>
+  <%= render "dashboard/cold_storage" %>
+<% end %>

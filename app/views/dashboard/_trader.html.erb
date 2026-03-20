@@ -1,0 +1,56 @@
+<% content_for :title, "Trader Dashboard" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title"><%= current_tenant.name %></div>
+      <div class="page-header__sub"><%= Date.today.strftime("%A, %d %b %Y") %></div>
+    </div>
+    <span class="badge badge-trader">Trader</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card__value color-accent"><%= @lots_available.size %></div>
+      <div class="stat-card__label">Lots Available</div>
+    </div>
+    <% @variety_summary.sort_by { |_, v| -v }.first(3).each do |variety, bags| %>
+      <div class="stat-card">
+        <div class="stat-card__value"><%= bags %></div>
+        <div class="stat-card__label"><%= variety %> bags</div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="section-heading">Available Lots (Graded)</div>
+
+  <% if @lots_available.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @lots_available.each do |lot| %>
+          <li>
+            <%= link_to lot_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.farmer.name %></div>
+                <div class="list-item__sub">
+                  <%= lot.lot_number %> · <%= lot.arrival_date.strftime("%d %b") %>
+                </div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %> bags</div>
+                <div class="list-item__tag"><%= lot.lot_items.map(&:variety).uniq.join(" / ") %></div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">🔍</div>
+      <div class="empty__title">No graded lots available</div>
+      <div class="empty__sub">Check back after agents grade the arrivals</div>
+    </div>
+  <% end %>
+</div>

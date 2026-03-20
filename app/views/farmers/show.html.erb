@@ -1,0 +1,107 @@
+<% content_for :title, @farmer.name %>
+
+<div class="page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-header__title"><%= @farmer.name %></div>
+      <div class="page-header__sub"><%= @farmer.full_address %></div>
+    </div>
+    <div class="flex gap-8">
+      <%= link_to edit_farmer_path(@farmer), class: "btn btn--ghost btn--sm" do %>✏️<% end %>
+    </div>
+  </div>
+
+  <!-- Info card -->
+  <div class="card mb-16">
+    <div class="card__body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <div class="text-xs text-muted">Phone</div>
+          <div class="font-bold"><a href="tel:<%= @farmer.phone %>"><%= @farmer.phone %></a></div>
+        </div>
+        <% if @farmer.aadhaar_last4.present? %>
+          <div>
+            <div class="text-xs text-muted">Aadhaar</div>
+            <div class="font-bold">XXXX-XXXX-<%= @farmer.aadhaar_last4 %></div>
+          </div>
+        <% end %>
+        <% if @farmer.village.present? %>
+          <div>
+            <div class="text-xs text-muted">Village</div>
+            <div class="font-bold"><%= @farmer.village %></div>
+          </div>
+        <% end %>
+        <% if @farmer.district.present? %>
+          <div>
+            <div class="text-xs text-muted">District</div>
+            <div class="font-bold"><%= @farmer.district %></div>
+          </div>
+        <% end %>
+        <% if @farmer.bank_account.present? %>
+          <div>
+            <div class="text-xs text-muted">Bank A/C</div>
+            <div class="font-bold font-mono"><%= @farmer.bank_account %></div>
+          </div>
+        <% end %>
+        <% if @farmer.ifsc.present? %>
+          <div>
+            <div class="text-xs text-muted">IFSC</div>
+            <div class="font-bold font-mono"><%= @farmer.ifsc %></div>
+          </div>
+        <% end %>
+      </div>
+      <% if @farmer.notes.present? %>
+        <div class="mt-12 text-sm text-muted"><%= @farmer.notes %></div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Lots section -->
+  <div class="page-header">
+    <div class="section-heading" style="margin:0;">Lots (<%= @lots.size %>)</div>
+    <%= link_to new_farmer_lot_path(@farmer), class: "btn btn--primary btn--sm" do %>+ New Lot<% end %>
+  </div>
+
+  <% if @lots.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @lots.each do |lot| %>
+          <li>
+            <%= link_to lot_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.lot_number %></div>
+                <div class="list-item__sub">
+                  <%= lot.arrival_date.strftime("%d %b %Y") %> ·
+                  <%= lot.lot_items.map(&:variety).uniq.join(", ") %>
+                </div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %></div>
+                <div class="list-item__tag">
+                  <span class="badge badge-<%= lot.status %>"><%= lot.status %></span>
+                </div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">📦</div>
+      <div class="empty__title">No lots yet</div>
+      <div class="empty__sub"><%= link_to "Add first lot →", new_farmer_lot_path(@farmer) %></div>
+    </div>
+  <% end %>
+
+  <!-- Delete -->
+  <div class="mt-16">
+    <%= button_to farmer_path(@farmer), method: :delete,
+          class: "btn btn--ghost btn--sm w-full",
+          form: { data: { turbo_confirm: "Delete #{@farmer.name} and all their lots? This cannot be undone." } } do %>
+      🗑 Remove Farmer
+    <% end %>
+  </div>
+</div>

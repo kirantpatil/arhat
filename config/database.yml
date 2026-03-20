@@ -1,0 +1,46 @@
+default: &default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+# ── Global database ───────────────────────────────────────────────────────────
+# Holds: tenants (commission_agents, traders, cold_storages) and sessions.
+# Never tenanted — always the same file.
+global:
+  <<: *default
+  database: storage/global.sqlite3
+
+# ── Per-tenant database ───────────────────────────────────────────────────────
+# activerecord-tenanted replaces %{tenant} at request time.
+# Each tenant (commission_agent slug) gets its own isolated SQLite file.
+development:
+  primary:
+    <<: *default
+    database: storage/tenants/%{tenant}.sqlite3
+    migrations_paths: db/migrate
+  global:
+    <<: *default
+    database: storage/global.sqlite3
+    migrations_paths: db/migrate_global
+
+test:
+  primary:
+    <<: *default
+    database: storage/test/tenants/%{tenant}.sqlite3
+    migrations_paths: db/migrate
+  global:
+    <<: *default
+    database: storage/test/global.sqlite3
+    migrations_paths: db/migrate_global
+
+production:
+  primary:
+    <<: *default
+    database: storage/production/tenants/%{tenant}.sqlite3
+    migrations_paths: db/migrate
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  global:
+    <<: *default
+    database: storage/production/global.sqlite3
+    migrations_paths: db/migrate_global
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>

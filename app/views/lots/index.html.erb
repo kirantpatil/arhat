@@ -1,0 +1,53 @@
+<% content_for :title, "Lots" %>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title">Lots</div>
+    <% if commission_agent? %>
+      <%= link_to farmers_path, class: "btn btn--ghost btn--sm" do %>🧑‍🌾 Farmers<% end %>
+    <% end %>
+  </div>
+
+  <!-- Status filter tabs -->
+  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; overflow-x:auto;">
+    <%= link_to "All", lots_path,
+          class: "btn btn--sm #{ @status.blank? ? 'btn--primary' : 'btn--ghost' }" %>
+    <% Lot::STATUSES.each do |s| %>
+      <%= link_to s.humanize, lots_path(status: s),
+            class: "btn btn--sm #{ @status == s ? 'btn--primary' : 'btn--ghost' }" %>
+    <% end %>
+  </div>
+
+  <% if @lots.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @lots.each do |lot| %>
+          <li>
+            <%= link_to lot_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.farmer.name %></div>
+                <div class="list-item__sub">
+                  <span class="font-mono"><%= lot.lot_number %></span> ·
+                  <%= lot.arrival_date.strftime("%d %b") %> ·
+                  <%= lot.lot_items.map(&:variety).uniq.join(", ") %>
+                </div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %></div>
+                <div class="list-item__tag">
+                  <span class="badge badge-<%= lot.status %>"><%= lot.status %></span>
+                </div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">📦</div>
+      <div class="empty__title">No lots <%= @status.present? ? "with status \"#{@status}\"" : "yet" %></div>
+    </div>
+  <% end %>
+</div>

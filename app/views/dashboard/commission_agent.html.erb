@@ -1,0 +1,95 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-header__title">Good <%= time_greeting %>, <%= current_tenant.name.split.first %>!</div>
+      <div class="page-header__sub"><%= Date.today.strftime("%A, %d %b %Y") %></div>
+    </div>
+    <span class="badge badge-ca">Agent</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card__value"><%= @farmers_count %></div>
+      <div class="stat-card__label">Farmers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value color-accent"><%= @lots_today %></div>
+      <div class="stat-card__label">Arrived Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value color-green"><%= @bags_today %></div>
+      <div class="stat-card__label">Bags Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value"><%= @lots_active %></div>
+      <div class="stat-card__label">Active Lots</div>
+    </div>
+  </div>
+
+  <!-- Today's variety breakdown -->
+  <% if @variety_summary.any? %>
+    <div class="section-heading">Today's Arrivals by Variety</div>
+    <div class="variety-grid">
+      <% @variety_summary.sort_by { |_, v| -v }.each do |variety, bags| %>
+        <div class="variety-chip">
+          <div class="variety-chip__name"><%= variety %></div>
+          <div class="variety-chip__bags"><%= bags %></div>
+          <div class="variety-chip__label">bags</div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Recent lots -->
+  <div class="section-heading">Recent Lots</div>
+
+  <% if @recent_lots.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @recent_lots.each do |lot| %>
+          <li>
+            <%= link_to lot_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.farmer.name %></div>
+                <div class="list-item__sub">
+                  <%= lot.lot_number %> ·
+                  <%= lot.lot_items.map(&:variety).uniq.join(", ") %>
+                </div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %> bags</div>
+                <div class="list-item__tag"><span class="badge badge-<%= lot.status %>"><%= lot.status %></span></div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <div class="mt-12">
+      <%= link_to "View All Lots →", lots_path, class: "btn btn--ghost btn--full btn--sm" %>
+    </div>
+
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">📦</div>
+      <div class="empty__title">No lots yet today</div>
+      <div class="empty__sub">Farmer arrivals will appear here</div>
+    </div>
+  <% end %>
+
+  <!-- Quick actions -->
+  <div class="section-heading">Quick Actions</div>
+  <div class="flex gap-8">
+    <%= link_to new_farmer_path, class: "btn btn--secondary flex-1" do %>
+      🧑‍🌾 New Farmer
+    <% end %>
+  </div>
+
+</div>

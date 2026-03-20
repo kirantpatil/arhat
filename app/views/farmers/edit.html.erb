@@ -1,0 +1,16 @@
+<% content_for :title, "Edit #{@farmer.name}" %>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title">Edit Farmer</div>
+    <%= link_to farmer_path(@farmer), class: "btn btn--ghost btn--sm" do %>← Back<% end %>
+  </div>
+
+  <%= form_with model: @farmer, local: true do |f| %>
+    <%= render "form", f: f, farmer: @farmer %>
+    <div class="flex gap-8 mt-16">
+      <%= f.submit "Update Farmer", class: "btn btn--primary flex-1" %>
+      <%= link_to "Cancel", farmer_path(@farmer), class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

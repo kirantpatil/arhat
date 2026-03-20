@@ -1,0 +1,55 @@
+<% content_for :title, "Farmers" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title">Farmers</div>
+      <div class="page-header__sub"><%= @farmers_count %> registered</div>
+    </div>
+    <%= link_to new_farmer_path, class: "btn btn--primary btn--sm" do %>+ Add<% end %>
+  </div>
+
+  <!-- Search -->
+  <%= form_with url: farmers_path, method: :get, local: true, class: "search-bar" do |f| %>
+    <%= f.search_field :q, value: @q, placeholder: "Search by name, village, phone…",
+          class: "form-input", autocomplete: "off" %>
+    <%= f.submit "Search", class: "btn btn--secondary btn--sm" %>
+  <% end %>
+
+  <% if @farmers.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @farmers.each do |farmer| %>
+          <li>
+            <%= link_to farmer_path(farmer), class: "list-item" do %>
+              <div style="width:40px; height:40px; border-radius:50%; background:var(--surface2);
+                          border:1px solid var(--border); display:flex; align-items:center;
+                          justify-content:center; font-size:18px; flex-shrink:0;">
+                🧑‍🌾
+              </div>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= farmer.name %></div>
+                <div class="list-item__sub"><%= farmer.village %><% if farmer.taluk.present? %>, <%= farmer.taluk %><% end %></div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= farmer.lots.count %></div>
+                <div class="list-item__tag">lots</div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">🧑‍🌾</div>
+      <div class="empty__title"><%= @q.present? ? "No farmers match \"#{@q}\"" : "No farmers yet" %></div>
+      <div class="empty__sub">
+        <% if @q.blank? %>
+          <%= link_to "Add your first farmer →", new_farmer_path %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

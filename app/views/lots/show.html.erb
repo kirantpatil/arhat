@@ -1,0 +1,153 @@
+<% content_for :title, "Lot #{@lot.lot_number}" %>
+
+<div class="page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-header__title font-mono"><%= @lot.lot_number %></div>
+      <div class="page-header__sub">
+        <span class="badge badge-<%= @lot.status %>"><%= @lot.status.humanize %></span>
+        · <%= @lot.arrival_date.strftime("%d %b %Y") %>
+      </div>
+    </div>
+    <% if commission_agent? %>
+      <%= link_to edit_lot_path(@lot), class: "btn btn--ghost btn--sm" do %>✏️ Edit<% end %>
+    <% end %>
+  </div>
+
+  <!-- Farmer card -->
+  <div class="card mb-16">
+    <div class="card__header">
+      <span class="card__title">Farmer</span>
+      <%= link_to @lot.farmer.name, farmer_path(@lot.farmer), class: "text-sm color-accent" %>
+    </div>
+    <div class="card__body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <div class="text-xs text-muted">Village</div>
+          <div class="font-bold"><%= @lot.farmer.village %></div>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Phone</div>
+          <div class="font-bold"><a href="tel:<%= @lot.farmer.phone %>"><%= @lot.farmer.phone %></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lot meta -->
+  <div class="card mb-16">
+    <div class="card__header">
+      <span class="card__title">Lot Details</span>
+    </div>
+    <div class="card__body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <% if @lot.vehicle_number.present? %>
+          <div>
+            <div class="text-xs text-muted">Vehicle</div>
+            <div class="font-bold font-mono"><%= @lot.vehicle_number %></div>
+          </div>
+        <% end %>
+        <% if @lot.driver_name.present? %>
+          <div>
+            <div class="text-xs text-muted">Driver</div>
+            <div class="font-bold"><%= @lot.driver_name %></div>
+          </div>
+        <% end %>
+        <% if @lot.source_market.present? %>
+          <div>
+            <div class="text-xs text-muted">Source Market</div>
+            <div class="font-bold"><%= @lot.source_market %></div>
+          </div>
+        <% end %>
+        <% if @lot.advance_paid.present? && @lot.advance_paid > 0 %>
+          <div>
+            <div class="text-xs text-muted">Advance Paid</div>
+            <div class="font-bold color-accent">₹<%= number_with_delimiter(@lot.advance_paid) %></div>
+          </div>
+        <% end %>
+        <div>
+          <div class="text-xs text-muted">Total Bags</div>
+          <div class="font-bold font-mono" style="font-size:20px;"><%= @lot.total_bags %></div>
+        </div>
+        <% if @lot.total_weight_kg > 0 %>
+          <div>
+            <div class="text-xs text-muted">Total Weight</div>
+            <div class="font-bold font-mono"><%= number_with_delimiter(@lot.total_weight_kg) %> kg</div>
+          </div>
+        <% end %>
+      </div>
+      <% if @lot.notes.present? %>
+        <div class="mt-12 text-sm text-muted"><%= @lot.notes %></div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Lot items -->
+  <div class="section-heading">Items (<%= @lot_items.size %>)</div>
+
+  <% if @lot_items.any? %>
+    <div class="lot-items-list">
+      <% @lot_items.each do |item| %>
+        <div class="lot-item-card">
+          <div class="lot-item-card__info">
+            <div class="lot-item-card__variety"><%= item.variety %></div>
+            <div class="lot-item-card__grade">Grade: <strong><%= item.grade %></strong></div>
+            <% if item.rate_per_kg.present? && item.rate_per_kg > 0 %>
+              <div class="text-xs text-muted">₹<%= item.rate_per_kg %>/kg</div>
+            <% end %>
+          </div>
+          <div>
+            <div class="lot-item-card__bags"><%= item.bags %></div>
+            <div class="lot-item-card__weight">bags</div>
+            <% if item.weight_kg.present? && item.weight_kg > 0 %>
+              <div class="lot-item-card__weight"><%= number_with_delimiter(item.weight_kg) %> kg</div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Summary row -->
+    <div class="card mt-12">
+      <div class="card__body" style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="text-muted text-sm">Total</span>
+        <span class="font-mono font-bold" style="font-size:22px;">
+          <%= @lot.total_bags %> bags
+        </span>
+      </div>
+    </div>
+
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">📋</div>
+      <div class="empty__title">No items added</div>
+      <% if commission_agent? %>
+        <div class="empty__sub"><%= link_to "Edit lot to add items →", edit_lot_path(@lot) %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Status update (commission agent only) -->
+  <% if commission_agent? %>
+    <div class="section-heading">Update Status</div>
+    <div class="flex gap-8" style="flex-wrap:wrap;">
+      <% Lot::STATUSES.each do |status| %>
+        <%= button_to lot_path(@lot),
+              method: :patch,
+              params: { lot: { status: status } },
+              class: "btn btn--sm #{ @lot.status == status ? 'btn--primary' : 'btn--ghost' }" do %>
+          <%= status.humanize %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="mt-16">
+      <%= button_to lot_path(@lot), method: :delete,
+            class: "btn btn--ghost btn--sm w-full",
+            form: { data: { turbo_confirm: "Delete lot #{@lot.lot_number}?" } } do %>
+        🗑 Delete Lot
+      <% end %>
+    </div>
+  <% end %>
+</div>

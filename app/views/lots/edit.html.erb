@@ -1,0 +1,19 @@
+<% content_for :title, "Edit Lot #{@lot.lot_number}" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title">Edit Lot</div>
+      <div class="page-header__sub"><%= @lot.farmer.name %> · <%= @lot.lot_number %></div>
+    </div>
+    <%= link_to lot_path(@lot), class: "btn btn--ghost btn--sm" do %>← Back<% end %>
+  </div>
+
+  <%= form_with model: @lot, local: true do |f| %>
+    <%= render "form", f: f, lot: @lot %>
+    <div class="flex gap-8 mt-16">
+      <%= f.submit "Update Lot", class: "btn btn--primary flex-1" %>
+      <%= link_to "Cancel", lot_path(@lot), class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

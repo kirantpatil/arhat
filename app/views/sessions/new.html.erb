@@ -1,0 +1,52 @@
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="auth-card__header">
+      <div class="auth-card__logo">🌶 Arhat</div>
+      <div class="auth-card__subtitle">APMC Market Platform — Byadgi</div>
+    </div>
+
+    <div class="auth-card__body">
+
+      <!-- Role hint tabs (visual only — email determines role) -->
+      <div class="auth-card__role-tabs" id="role-tabs">
+        <button class="role-tab active" onclick="selectRole(this, 'Commission Agent')">Agent</button>
+        <button class="role-tab"        onclick="selectRole(this, 'Trader')">Trader</button>
+        <button class="role-tab"        onclick="selectRole(this, 'Cold Storage')">Cold Storage</button>
+      </div>
+
+      <%= form_with url: login_path, local: false do |f| %>
+        <div class="form-group">
+          <label class="form-label">Email <span class="req">*</span></label>
+          <%= f.email_field :email,
+                value: params[:email],
+                class: "form-input",
+                placeholder: "you@example.com",
+                autocomplete: "email",
+                autofocus: true %>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <%= f.password_field :password,
+                class: "form-input",
+                placeholder: "••••••••",
+                autocomplete: "current-password" %>
+        </div>
+
+        <%= f.submit "Login", class: "btn btn--primary btn--full mt-8" %>
+      <% end %>
+
+      <p class="text-xs text-muted text-center mt-12">
+        Your role is determined by your registered account.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectRole(btn, role) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>

@@ -1,0 +1,56 @@
+<% content_for :title, "Cold Storage" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title">Cold Storage</div>
+      <div class="page-header__sub"><%= @lots_stored.size %> lots · <%= @variety_summary.values.sum %> total bags</div>
+    </div>
+  </div>
+
+  <!-- Variety summary -->
+  <% if @variety_summary.any? %>
+    <div class="section-heading">Stock by Variety</div>
+    <div class="variety-grid mb-16">
+      <% @variety_summary.sort_by { |_, v| -v }.each do |variety, bags| %>
+        <div class="variety-chip">
+          <div class="variety-chip__name"><%= variety %></div>
+          <div class="variety-chip__bags"><%= bags %></div>
+          <div class="variety-chip__label">bags</div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="section-heading">Stored Lots</div>
+
+  <% if @lots_stored.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @lots_stored.each do |lot| %>
+          <li>
+            <%= link_to cold_storage_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.farmer.name %></div>
+                <div class="list-item__sub">
+                  <span class="font-mono"><%= lot.lot_number %></span> ·
+                  <%= lot.lot_items.map(&:variety).uniq.join(", ") %>
+                </div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %></div>
+                <div class="list-item__tag">bags</div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">🧊</div>
+      <div class="empty__title">Nothing in storage</div>
+    </div>
+  <% end %>
+</div>

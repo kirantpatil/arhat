@@ -1,0 +1,63 @@
+<% content_for :title, "Cold Storage Dashboard" %>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header__title"><%= current_tenant.name %></div>
+      <div class="page-header__sub"><%= Date.today.strftime("%A, %d %b %Y") %></div>
+    </div>
+    <span class="badge badge-cs">Cold Storage</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-card__value color-accent"><%= @lots_stored.size %></div>
+      <div class="stat-card__label">Lots in Store</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value color-green"><%= @total_bags_stored %></div>
+      <div class="stat-card__label">Total Bags</div>
+    </div>
+  </div>
+
+  <% if @variety_summary.any? %>
+    <div class="section-heading">Stock by Variety</div>
+    <div class="variety-grid">
+      <% @variety_summary.sort_by { |_, v| -v }.each do |variety, bags| %>
+        <div class="variety-chip">
+          <div class="variety-chip__name"><%= variety %></div>
+          <div class="variety-chip__bags"><%= bags %></div>
+          <div class="variety-chip__label">bags</div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="section-heading">Stored Lots</div>
+  <% if @lots_stored.any? %>
+    <div class="card">
+      <ul class="list">
+        <% @lots_stored.each do |lot| %>
+          <li>
+            <%= link_to cold_storage_path(lot), class: "list-item" do %>
+              <div class="list-item__main">
+                <div class="list-item__title"><%= lot.farmer.name %></div>
+                <div class="list-item__sub"><%= lot.lot_number %></div>
+              </div>
+              <div class="list-item__right">
+                <div class="list-item__value"><%= lot.total_bags %> bags</div>
+                <div class="list-item__tag"><%= lot.lot_items.map(&:variety).uniq.join(" / ") %></div>
+              </div>
+              <span class="list-item__chevron">›</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="empty">
+      <div class="empty__icon">🧊</div>
+      <div class="empty__title">No lots in storage</div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title><%= content_for?(:title) ? "#{yield(:title)} · Arhat" : "Arhat" %></title>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+
+  <!-- Top nav -->
+  <nav class="nav">
+    <span class="nav__brand">🌶 Arhat</span>
+    <% if logged_in? %>
+      <span class="nav__role"><%= current_tenant.role_label %></span>
+      <%= link_to "Logout", logout_path, data: { turbo_method: :delete }, class: "nav__link nav__link--danger" %>
+    <% end %>
+  </nav>
+
+  <!-- Flash messages -->
+  <% if flash[:notice] || flash[:alert] || flash[:warning] %>
+    <div style="padding: 0 16px; margin-top: 10px; max-width: 640px; margin-left: auto; margin-right: auto;">
+      <% if flash[:notice] %>
+        <div class="flash flash--notice"><%= flash[:notice] %></div>
+      <% end %>
+      <% if flash[:alert] %>
+        <div class="flash flash--alert"><%= flash[:alert] %></div>
+      <% end %>
+      <% if flash[:warning] %>
+        <div class="flash flash--warning"><%= flash[:warning] %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Main content -->
+  <%= yield %>
+
+  <!-- Bottom tab bar (mobile) -->
+  <% if logged_in? %>
+    <nav class="tab-bar">
+      <%= link_to dashboard_path, class: "tab-bar__item #{'active' if controller_name == 'dashboard'}" do %>
+        <span class="tab-bar__icon">🏠</span>
+        <span>Home</span>
+      <% end %>
+
+      <% if commission_agent? || trader? %>
+        <%= link_to farmers_path, class: "tab-bar__item #{'active' if controller_name == 'farmers'}" do %>
+          <span class="tab-bar__icon">🧑‍🌾</span>
+          <span>Farmers</span>
+        <% end %>
+
+        <%= link_to lots_path, class: "tab-bar__item #{'active' if controller_name == 'lots'}" do %>
+          <span class="tab-bar__icon">📦</span>
+          <span>Lots</span>
+        <% end %>
+      <% end %>
+
+      <% if cold_storage? %>
+        <%= link_to cold_storages_path, class: "tab-bar__item #{'active' if controller_name == 'cold_storages'}" do %>
+          <span class="tab-bar__icon">🧊</span>
+          <span>Storage</span>
+        <% end %>
+      <% end %>
+
+      <%= link_to logout_path, data: { turbo_method: :delete }, class: "tab-bar__item" do %>
+        <span class="tab-bar__icon">🚪</span>
+        <span>Logout</span>
+      <% end %>
+    </nav>
+  <% end %>
+
+</body>
+</html>
